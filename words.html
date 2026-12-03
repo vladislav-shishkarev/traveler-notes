@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Задание «Слова», вариант 2: сортировка, ассоциативный массив и перетаскивание прямоугольных карточек.">
+  <meta name="theme-color" content="#f8f2e8">
+  <title>Слова · Вариант 2 · Записки Путешественника</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/words.css">
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/words.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">К содержанию</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="logo-slot"><span class="primogem"></span></span>
+        <span class="brand-name">Записки Путешественника<span class="brand-sub">Дневник странствий по Тейвату</span></span>
+      </a>
+      <button class="menu-toggle" type="button">Меню ☰</button>
+      <nav id="site-navigation" class="site-nav">
+        <a href="index.html">Главная</a>
+        <a href="teyvat.html">Мир Тейвата</a>
+        <a href="characters.html">Персонажи</a>
+        <a href="index.html#practices" class="is-current">Практические</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="container">
+    <nav class="breadcrumbs"><a href="index.html">Главная</a> / <a href="index.html#practices">Практические</a> / Слова</nav>
+    <header class="page-intro">
+      <p class="eyebrow">Практическая работа · Вариант 2</p>
+      <h1>Слова на своих местах</h1>
+      <p>Разбери строку, перенеси карточки и собери свою запись. У каждого слова есть ключ, цвет и место, на которое можно вернуться.</p>
+    </header>
+
+    <section class="demo-panel word-exercise">
+      <div class="demo-label"><span>Задание «Слова»</span><span>Вариант 2 · Прямоугольники</span></div>
+      <p class="word-instructions">Введи слова и числа через дефис и нажми «Разобрать». Перетаскивай карточки из поля 2 в поле 3. Нажатие на карточку в поле 3 добавляет её слово в поле 1.</p>
+
+      <section class="word-field word-field--workspace">
+        <div class="word-field-heading">
+          <h2><span>3</span> Поле для карточек</h2>
+          <p>Здесь у всех один цвет</p>
+        </div>
+        <div id="word-workspace" class="word-zone word-workspace">
+          <p class="word-placeholder">Перетащи сюда любую карточку из поля 2</p>
+        </div>
+      </section>
+
+      <div class="word-columns">
+        <section class="word-field">
+          <div class="word-field-heading">
+            <h2><span>2</span> Слова по порядку</h2>
+            <p>строчные → заглавные → числа</p>
+          </div>
+          <div id="word-pool" class="word-zone word-pool">
+            <p class="word-placeholder">Карточки появятся после разбора строки</p>
+          </div>
+        </section>
+
+        <section class="word-field word-field--input">
+          <div class="word-field-heading">
+            <h2><span>1</span> Твоя запись</h2>
+            <p>Слова из поля 3</p>
+          </div>
+          <form id="word-form" class="word-form">
+            <label for="word-input">Строка со словами и числами</label>
+            <div class="word-input-row">
+              <input id="word-input" name="words" type="text" value="лес - бочка - 20 - бык - крик - 3 - Бок" placeholder="Например: лес - бочка - 20 - Бок" autocomplete="off" maxlength="500" required>
+              <button class="button" type="submit">Разобрать</button>
+              <button id="word-reset" class="button button--outline" type="button">Рестарт</button>
+            </div>
+            <p class="word-input-hint">До 500 символов. Разделители: «-», «–», «—», в том числе подряд. Пробелы по краям и пустые части пропускаются.</p>
+          </form>
+          <div class="word-output-panel">
+            <p class="word-output-label">Нажимай на карточки в поле 3</p>
+            <div id="word-output" class="word-output"><span class="word-output-empty">Здесь появятся выбранные слова</span></div>
+            <button id="word-clear" class="word-clear" type="button" disabled>Очистить запись</button>
+          </div>
+          <p id="word-status" class="word-status">Нажми «Разобрать», чтобы начать.</p>
+          <p class="word-help">Карточки можно двигать внутри обоих полей. Верни карточку в поле 2 — она займёт место по сортировке и получит свой первоначальный цвет.</p>
+          <details class="word-keyboard">
+            <summary>Управление с клавиатуры</summary>
+            <p>Выбери карточку клавишей Tab. Enter или пробел в поле 2 переносит её в поле 3, а в поле 3 добавляет слово в запись. Стрелки двигают карточку. Backspace возвращает её в поле 2. Escape отменяет перетаскивание.</p>
+          </details>
+          <details class="word-data">
+            <summary>Ассоциативный массив</summary>
+            <pre id="word-map">Пока пусто</pre>
+          </details>
+        </section>
+      </div>
+      <noscript><p>Для разбора слов и перетаскивания включи JavaScript в браузере.</p></noscript>
+    </section>
+
+    <div class="ornament">✦</div>
+    <article class="article-copy">
+      <p class="eyebrow">Запись о работе</p>
+      <h2>От строки к карточкам</h2>
+      <p>В этой работе обычная строка превращается в набор прямоугольных карточек. Введи несколько слов и чисел, разделяя их дефисами. Можно оставить пробелы вокруг разделителя: они не попадут в подписи. Пустые части также пропускаются. Начальный пример взят из задания: после разбора сначала появятся «бочка», «бык», «крик» и «лес», затем слово «Бок» и числа 3 и 20. Длина строки ограничена 500 символами. Кнопка «Разобрать» заменяет прежний набор: старые карточки и запись очищаются, после чего создаются новые. Кнопка «Рестарт» полностью очищает карточки, запись, массив и поле ввода.</p>
+      <p>Сортировка проходит отдельно внутри трёх групп. Сначала располагаются слова, начинающиеся со строчной буквы, затем слова с заглавной буквы, а после них — числа по возрастанию. Для слов используется алфавитное сравнение с учётом русского языка. Числа сравниваются по величине, поэтому 3 будет раньше 20. Повторяющиеся слова сохраняются: каждое получает собственную карточку. Длинные подписи переносятся на несколько строк; если текст не помещается, его можно прокрутить внутри карточки.</p>
+      <p>У каждой карточки есть ключ. Для первой группы это a1, a2 и так далее, для второй — b1, b2, для чисел — n1, n2. Вместе ключ и значение образуют ассоциативный массив. Его можно открыть под полем ввода и сравнить с карточками. Перетаскивание меняет положение элементов на странице, но сохраняет их ключи и порядок в исходных данных. Благодаря этому программа помнит место каждой карточки при возвращении.</p>
+      <p>Поле 2 показывает исходный набор. При каждом разборе карточкам назначаются случайные цвета. Возьми прямоугольник мышью или пальцем и перенеси в поле 3. Там все карточки получают одинаковый фон. Их можно свободно размещать и переставлять внутри поля. Если вернуть карточку в поле 2, восстановится её первоначальный цвет, а оставшиеся элементы снова выстроятся в отсортированный список. Возврат не создаёт копию: между полями перемещается один и тот же элемент.</p>
+      <p>Нажатие на карточку в поле 3 добавляет её значение в поле 1. Повторное нажатие добавляет слово ещё раз, как на иллюстрации задания. Цвет слова напоминает об исходном цвете карточки. В записи нет служебных ключей — только выбранные значения в порядке нажатий. Перетаскивание само по себе ничего не добавляет. Если хочется начать запись заново, нажми «Очистить запись»: карточки при этом сохранят свои места.</p>
+      <p>Для проверки попробуй перенести несколько карточек, поменять их положение и вернуть в обратной последовательности. Затем нажми на одну карточку дважды и сравни результат. Блок задания имеет фиксированную ширину 1200 пикселей и сохраняет расположение полей на любом экране. На маленьком экране доступна горизонтальная прокрутка страницы. Большой набор слов прокручивается внутри поля 2. Поддерживаются дефис и оба вида тире; несколько разделителей подряд не создают пустых карточек. Работать можно и без мыши: подсказка по клавишам находится рядом с ассоциативным массивом.</p>
+    </article>
+    <section>
+      <div class="snapshot-grid">
+        <figure><img src="assets/screenshots/words-1.png" alt="Начальная строка" width="1280" height="1182" loading="lazy"><figcaption>01 · Начальная строка</figcaption></figure>
+        <figure><img src="assets/screenshots/words-2.png" alt="Карточки после сортировки" width="1280" height="1182" loading="lazy"><figcaption>02 · Карточки после сортировки</figcaption></figure>
+        <figure><img src="assets/screenshots/words-3.png" alt="Перенос в поле 3" width="1280" height="1182" loading="lazy"><figcaption>03 · Перенос в поле 3</figcaption></figure>
+        <figure><img src="assets/screenshots/words-4.png" alt="Запись после повторных нажатий" width="1280" height="1182" loading="lazy"><figcaption>04 · Запись после повторных нажатий</figcaption></figure>
+      </div>
+    </section>
+    <a class="back-link" href="index.html#practices">← Ко всем практическим</a>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><p class="footer-brand">Записки Путешественника</p><p class="footer-small">© 2026 Владислав · учебный проект<br>Мир и изображения Genshin Impact — HoYoverse.</p></div>
+      <nav class="footer-links"><a href="index.html#practices">Работы</a><a href="https://genshin.hoyoverse.com/ru/map" target="_blank" rel="noopener noreferrer">О мире игры ↗</a><a href="#main">Наверх ↑</a></nav>
+    </div>
+  </footer>
+</body>
+</html>
