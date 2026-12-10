@@ -22,6 +22,27 @@ document.addEventListener('keydown', event => {
   }
 });
 
+const stickyHeader = document.querySelector('.has-sticky-header .site-header');
+if (stickyHeader) {
+  const updateScrollPadding = () => {
+    document.documentElement.style.setProperty('--sticky-header-height', `${stickyHeader.offsetHeight}px`);
+  };
+
+  updateScrollPadding();
+  new ResizeObserver(updateScrollPadding).observe(stickyHeader);
+}
+
+const backToTop = document.querySelector('.back-to-top');
+if (backToTop) {
+  const updateBackToTop = () => {
+    backToTop.classList.toggle('is-visible', window.scrollY > 300);
+  };
+
+  window.addEventListener('scroll', updateBackToTop, { passive: true });
+  window.addEventListener('pageshow', updateBackToTop);
+  updateBackToTop();
+}
+
 const animationClip = document.querySelector('.animation-demo .clip');
 if (animationClip) {
   animationClip.addEventListener('contextmenu', event => {

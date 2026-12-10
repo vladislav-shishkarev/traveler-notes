@@ -113,6 +113,16 @@ figure {
   background: #faf5ec;
 }
 
+html.has-sticky-header {
+  scroll-padding-top: calc(var(--sticky-header-height, 89px) + 19px);
+}
+
+.has-sticky-header .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
 .header-inner {
   min-height: 88px;
   display: flex;
@@ -280,6 +290,24 @@ figure {
 
 .button--outline:hover {
   background: #ece1cf;
+}
+
+.button.back-to-top {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 9;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  font: 600 22px/1 var(--font-body);
+  box-shadow: 0 2px 6px #342c251a;
+}
+
+.js .back-to-top:not(.is-visible) {
+  display: none;
 }
 
 .framed {
