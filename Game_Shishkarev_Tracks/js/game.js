@@ -11,10 +11,19 @@
   const MIN_ROUNDS_TO_PASS = 3;
   const LOUPE_DURATION_SEC = 2.5;
 
+  const createEmptyLevelStat = () => ({ score: 0, penalties: 0, roundsWon: 0, timeSec: 0 });
+
   const dom = {};
   const state = {
     playerName: '',
     currentLevel: 1,
+    maxLevelReached: 1,
+    passedLevels: new Set(),
+    levelStats: {
+      1: createEmptyLevelStat(),
+      2: createEmptyLevelStat(),
+      3: createEmptyLevelStat()
+    },
     currentRound: 1,
     score: 0,
     penaltiesTotal: 0,
@@ -23,11 +32,11 @@
 
     levelRoundsWon: 0,
     levelErrors: 0,
+    levelActive: false,
     roundStatuses: ['pending', 'pending', 'pending', 'pending'],
     usedTargetIds: {},
     loupeCharges: 1,
     loupeRemaining: 0,
-    levelStartSnapshot: null,
 
     roundData: null,
     roundTimeRemaining: 25,
@@ -52,6 +61,7 @@
     const ids = {
       hudHomeLink: 'hud-home-link',
       hudPlayerName: 'hud-player-name',
+      hudLevelSwitcher: 'hud-level-switcher',
       hudStage: 'hud-stage',
       hudLives: 'hud-lives',
       hudTimer: 'hud-timer',
@@ -119,9 +129,24 @@
      Обновление интерфейса (HUD, эталоны, Лупа, Инспектор)
      ========================================================= */
 
+  function updateLevelSwitcher() {
+    if (!dom.hudLevelSwitcher) return;
+    dom.hudLevelSwitcher.querySelectorAll('.hud-level-btn').forEach((btn) => {
+      const lvl = Number(btn.dataset.level);
+      const isActive = lvl === state.currentLevel;
+      const isPassed = state.passedLevels.has(lvl);
+      btn.classList.toggle('is-active', isActive);
+      btn.classList.toggle('is-passed', isPassed);
+      btn.disabled = isPassed;
+      btn.setAttribute('aria-pressed', String(isActive));
+      btn.title = `${LEVEL_CONFIGS[lvl].title}${isPassed ? ' (уже пройден)' : ''}`;
+    });
+  }
+
   function updateHud() {
     dom.hudPlayerName.textContent = `👤 ${state.playerName}`;
-    dom.hudStage.textContent = `Уровень ${state.currentLevel}/3 • Раунд ${state.currentRound}/${ROUNDS_PER_LEVEL}`;
+    dom.hudStage.textContent = `Раунд ${state.currentRound}/${ROUNDS_PER_LEVEL}`;
+    updateLevelSwitcher();
     dom.hudScore.textContent = `Очки: ${state.score}`;
     dom.hudPenalties.textContent = `Штрафы: ${state.penaltiesTotal}`;
 
@@ -213,14 +238,35 @@
     updateRotationUI();
   }
 
+  function recomputeTotals() {
+    let score = 0;
+    let penalties = 0;
+    let roundsWon = 0;
+    let timeSec = 0;
+    for (const lvl of [1, 2, 3]) {
+      const st = state.levelStats[lvl];
+      score += st.score;
+      penalties += st.penalties;
+      roundsWon += st.roundsWon;
+      timeSec += st.timeSec;
+    }
+    state.score = Math.max(0, score);
+    state.penaltiesTotal = penalties;
+    state.totalRoundsWon = roundsWon;
+    state.totalTimeElapsedSec = timeSec;
+  }
+
   function applyScore(delta) {
+    const cur = state.levelStats[state.currentLevel];
     if (delta > 0) {
-      state.score += delta;
+      cur.score += delta;
     } else if (delta < 0) {
       const pen = Math.abs(delta);
-      state.score = Math.max(0, state.score - pen);
-      state.penaltiesTotal += pen;
+      const drop = Math.min(state.score, pen);
+      cur.score -= drop;
+      cur.penalties += pen;
     }
+    recomputeTotals();
     updateHud();
   }
 
@@ -275,25 +321,71 @@
     }
   }
 
-  function startLevel(levelNumber) {
+  function createModalLevelNav(labelText, activeLevel, onSelectLevel) {
+    const btns = [1, 2, 3].map((lvl) => {
+      const isActive = lvl === activeLevel;
+      const isPassed = state.passedLevels.has(lvl);
+      const text = `Ур. ${lvl}${isPassed ? ' ✓' : ''}`;
+      const cls = `btn btn-secondary modal-level-pill${isActive ? ' is-active' : ''}${isPassed ? ' is-passed' : ''}`;
+      const btn = el('button', cls, text);
+      btn.type = 'button';
+      btn.disabled = isActive || isPassed;
+      btn.title = `${LEVEL_CONFIGS[lvl].title}${isPassed ? ' (уже пройден)' : ''}`;
+      btn.addEventListener('click', () => onSelectLevel(lvl));
+      return btn;
+    });
+    return el('div', 'modal-level-nav', [
+      el('span', 'modal-level-nav-label', labelText),
+      el('div', 'modal-level-nav-btns', btns)
+    ]);
+  }
+
+  function hasOtherOpenLevels(excludeLevel) {
+    return [1, 2, 3].some((lvl) => lvl !== excludeLevel && !state.passedLevels.has(lvl));
+  }
+
+  function clearUnpassedLevelStats() {
+    for (const lvl of [1, 2, 3]) {
+      if (!state.passedLevels.has(lvl)) {
+        state.levelStats[lvl] = createEmptyLevelStat();
+      }
+    }
+    recomputeTotals();
+  }
+
+  function jumpToLevel(levelNumber) {
+    if (state.roundTransitionTimer) return;
+    const lvl = Number(levelNumber);
+    if (!LEVEL_CONFIGS[lvl] || state.passedLevels.has(lvl)) return;
+    if (lvl === state.currentLevel && dom.modalBackdrop.classList.contains('hidden')) return;
+    showLevelBriefing(lvl);
+  }
+
+  function beginLevel(levelNumber) {
+    if (state.passedLevels.has(levelNumber)) return;
     clearPendingTimers();
+    hideBanner();
     state.currentLevel = levelNumber;
+    state.maxLevelReached = Math.max(state.maxLevelReached, levelNumber);
     state.currentRound = 1;
     state.roundData = null;
     state.levelRoundsWon = 0;
     state.levelErrors = 0;
+    state.levelActive = true;
     state.roundStatuses = ['pending', 'pending', 'pending', 'pending'];
     state.usedTargetIds = {};
     state.loupeCharges = 1;
-    state.levelStartSnapshot = {
-      score: state.score,
-      penaltiesTotal: state.penaltiesTotal,
-      totalRoundsWon: state.totalRoundsWon,
-      totalTimeElapsedSec: state.totalTimeElapsedSec
-    };
-
-    state.paused = true;
+    clearUnpassedLevelStats();
     clearArenaCards();
+    startRound(1);
+  }
+
+  function showLevelBriefing(levelNumber) {
+    if (state.passedLevels.has(levelNumber)) return;
+    clearPendingTimers();
+    state.paused = true;
+    Levels.cleanupDrag(ctx);
+
     const cfg = LEVEL_CONFIGS[levelNumber];
 
     dom.modalBadge.className = 'modal-badge';
@@ -305,15 +397,43 @@
     for (const rule of cfg.briefRules) {
       dom.modalDetails.appendChild(el('div', '', /^[🎯🔄✅⏱]/.test(rule) ? rule : `• ${rule}`));
     }
+    if (hasOtherOpenLevels(levelNumber)) {
+      dom.modalDetails.appendChild(
+        createModalLevelNav('Выбрать другой уровень:', levelNumber, (lvl) => showLevelBriefing(lvl))
+      );
+    }
 
     dom.modalActions.innerHTML = '';
+    const canResumeCurrent =
+      state.levelActive &&
+      Boolean(state.roundData) &&
+      state.roundStatuses[state.currentRound - 1] === 'pending' &&
+      state.levelErrors < MAX_ERRORS_PER_LEVEL &&
+      !state.passedLevels.has(state.currentLevel) &&
+      levelNumber !== state.currentLevel;
+
+    if (canResumeCurrent) {
+      dom.modalActions.appendChild(
+        makeBtn(`Вернуться в Ур. ${state.currentLevel}`, 'btn-secondary', () => {
+          hideModal();
+          state.lastFrameTime = performance.now();
+          state.paused = false;
+          updateHud();
+          updateRotationUI();
+        })
+      );
+    } else if (state.passedLevels.size > 0) {
+      dom.modalActions.appendChild(
+        makeBtn('Завершить и сохранить результат', 'btn-secondary', () => finishGameAndGoToRating(false))
+      );
+    }
+
     const startBtn = makeBtn(`Начать уровень ${levelNumber}!`, 'btn-primary', () => {
       hideModal();
-      startRound(1);
+      beginLevel(levelNumber);
     });
     dom.modalActions.appendChild(startBtn);
 
-    updateHud();
     showModal();
     startBtn.focus();
   }
@@ -355,7 +475,8 @@
 
     state.roundStatuses[state.currentRound - 1] = 'won';
     state.levelRoundsWon += 1;
-    state.totalRoundsWon += 1;
+    state.levelStats[state.currentLevel].roundsWon += 1;
+    recomputeTotals();
     if (timeBonus > 0) applyScore(timeBonus);
     else updateHud();
 
@@ -405,7 +526,7 @@
   }
 
   function handleEarlyFinishClick() {
-    if (!dom.modalBackdrop.classList.contains('hidden')) return;
+    if (state.roundTransitionTimer || !dom.modalBackdrop.classList.contains('hidden')) return;
     clearPendingTimers();
     state.paused = true;
     Levels.cleanupDrag(ctx);
@@ -423,25 +544,41 @@
   function finishGameAndGoToRating(completedAll) {
     clearPendingTimers();
     state.paused = true;
+    clearUnpassedLevelStats();
     const saved = Storage.saveGameResult({
       playerName: state.playerName,
       score: state.score,
       penalties: state.penaltiesTotal,
-      maxLevelReached: state.currentLevel,
-      completedAll: Boolean(completedAll),
+      maxLevelReached: Math.max(state.maxLevelReached, state.currentLevel),
+      levelsPassed: state.passedLevels.size,
+      completedAll: Boolean(completedAll || state.passedLevels.size >= 3),
       roundsWon: state.totalRoundsWon,
-      roundsTotal: ROUNDS_PER_LEVEL * 3,
+      roundsTotal: Math.max(ROUNDS_PER_LEVEL * 3, state.totalRoundsWon),
       totalTimeSec: Math.max(1, Math.round(state.totalTimeElapsedSec))
     });
     global.location.href = Storage.buildRatingUrl(saved);
   }
 
   function showLevelSummaryModal(passed, reason) {
-    const isFinal = state.currentLevel === 3;
+    state.levelActive = false;
+    if (passed) {
+      state.passedLevels.add(state.currentLevel);
+    } else {
+      clearUnpassedLevelStats();
+      updateHud();
+    }
+    updateLevelSwitcher();
+
+    const allPassed = state.passedLevels.size >= 3;
+    const nextUnpassed =
+      [1, 2, 3].find((lvl) => lvl > state.currentLevel && !state.passedLevels.has(lvl)) ||
+      [1, 2, 3].find((lvl) => !state.passedLevels.has(lvl)) ||
+      null;
+
     dom.modalBadge.className = `modal-badge ${passed ? 'badge-win' : 'badge-fail'}`;
     dom.modalBadge.textContent = passed ? `Уровень ${state.currentLevel} пройден!` : `Уровень ${state.currentLevel} не пройден`;
     dom.modalTitle.textContent = passed
-      ? (isFinal ? '🏆 Все испытания пройдены!' : `Путь открыт на Уровень ${state.currentLevel + 1}!`)
+      ? (allPassed ? '🏆 Все испытания пройдены!' : nextUnpassed ? `Путь открыт на Уровень ${nextUnpassed}!` : `Уровень ${state.currentLevel} завершён!`)
       : 'Попытка остановлена';
     dom.modalDescription.textContent = reason || '';
 
@@ -454,28 +591,36 @@
 
     if (!passed) {
       dom.modalDetails.appendChild(
-        el('div', 'modal-warning-box', 'Для перехода на следующий уровень нужно пройти минимум 3 раунда из 4 (и не допустить 5 ошибок).')
+        el('div', 'modal-warning-box', 'Для зачёта уровня нужно пройти минимум 3 раунда из 4 (и не допустить 5 ошибок).')
+      );
+    }
+
+    if (hasOtherOpenLevels(state.currentLevel)) {
+      dom.modalDetails.appendChild(
+        createModalLevelNav('Перейти сразу к уровню:', state.currentLevel, (lvl) => {
+          showLevelBriefing(lvl);
+        })
       );
     }
 
     dom.modalActions.innerHTML = '';
-    if (passed && isFinal) {
+    if (passed && allPassed) {
       dom.modalActions.appendChild(makeBtn('Завершить игру и перейти к рейтингу →', 'btn-primary', () => finishGameAndGoToRating(true)));
-    } else if (passed) {
+    } else if (passed && nextUnpassed) {
       dom.modalActions.append(
-        makeBtn('Закончить и сохранить результат', 'btn-secondary', () => finishGameAndGoToRating(false)),
-        makeBtn(`Перейти на Уровень ${state.currentLevel + 1} →`, 'btn-primary', () => {
-          hideModal();
-          startLevel(state.currentLevel + 1);
+        makeBtn('Завершить и сохранить результат', 'btn-secondary', () => finishGameAndGoToRating(false)),
+        makeBtn(`Перейти на Уровень ${nextUnpassed} →`, 'btn-primary', () => {
+          showLevelBriefing(nextUnpassed);
         })
       );
+    } else if (passed) {
+      dom.modalActions.appendChild(makeBtn('Завершить игру и перейти к рейтингу →', 'btn-primary', () => finishGameAndGoToRating(true)));
     } else {
       dom.modalActions.append(
         makeBtn('Закончить игру и сохранить результат', 'btn-secondary', () => finishGameAndGoToRating(false)),
         makeBtn('Переиграть этот уровень', 'btn-primary', () => {
-          if (state.levelStartSnapshot) Object.assign(state, state.levelStartSnapshot);
           hideModal();
-          startLevel(state.currentLevel);
+          beginLevel(state.currentLevel);
         })
       );
     }
@@ -486,7 +631,7 @@
     e.preventDefault();
     if (state.roundTransitionTimer) return;
 
-    if (!state.roundData && state.currentLevel === 1 && state.score === 0 && state.totalRoundsWon === 0) {
+    if (!state.roundData && state.score === 0 && state.totalRoundsWon === 0 && state.passedLevels.size === 0) {
       global.location.href = Storage.buildLandingUrl(state.playerName);
       return;
     }
@@ -554,22 +699,25 @@
       state.lastFrameTime = now;
       return;
     }
-    const dt = Math.max(0, Math.min((now - state.lastFrameTime) / 1000, 0.05));
+    const rawDt = Math.max(0, (now - state.lastFrameTime) / 1000);
+    const physicsDt = Math.min(rawDt, 0.05);
     state.lastFrameTime = now;
     if (state.paused) return;
 
-    state.animElapsed += dt;
-    state.totalTimeElapsedSec += dt;
+    const roundDt = Math.min(rawDt, Math.max(0, state.roundTimeRemaining));
+    state.animElapsed += physicsDt;
+    state.levelStats[state.currentLevel].timeSec += roundDt;
+    state.totalTimeElapsedSec += roundDt;
 
     if (state.loupeRemaining > 0) {
-      state.loupeRemaining -= dt;
+      state.loupeRemaining -= rawDt;
       if (state.loupeRemaining <= 0) {
         deactivateLoupe();
         updateHud();
       }
     }
 
-    state.roundTimeRemaining -= dt;
+    state.roundTimeRemaining -= rawDt;
     const secDisplay = Math.max(0, Math.ceil(state.roundTimeRemaining));
     if (secDisplay !== state.lastDisplayedSec) {
       dom.hudTimer.textContent = Storage.formatDuration(state.roundTimeRemaining, true);
@@ -585,7 +733,7 @@
       return;
     }
 
-    Physics.stepCards(dom.arena, state.cards, dt, {
+    Physics.stepCards(dom.arena, state.cards, physicsDt, {
       level: state.currentLevel,
       baseSpeed: LEVEL_CONFIGS[state.currentLevel].speed,
       loupeActive: state.loupeRemaining > 0,
@@ -596,6 +744,9 @@
 
   function bindGlobalControls() {
     dom.hudHomeLink?.addEventListener('click', handleExitToMenuClick);
+    dom.hudLevelSwitcher?.querySelectorAll('.hud-level-btn').forEach((btn) => {
+      btn.addEventListener('click', () => jumpToLevel(btn.dataset.level));
+    });
     dom.loupeBtn.addEventListener('click', activateLoupe);
     dom.finishLevelBtn.addEventListener('click', handleEarlyFinishClick);
     dom.inspectorCheckbox.addEventListener('change', () => toggleInspector(dom.inspectorCheckbox.checked));
@@ -620,7 +771,12 @@
         if (!sel) return;
         if (e.code === 'KeyA' || e.code === 'ArrowLeft') { e.preventDefault(); Levels.rotateCard(ctx, sel, -90); }
         else if (e.code === 'KeyD' || e.code === 'ArrowRight') { e.preventDefault(); Levels.rotateCard(ctx, sel, 90); }
-        else if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); Levels.confirmLevel3Card(ctx, sel); }
+        else if (e.code === 'Space' || e.code === 'Enter') {
+          if (e.repeat) return;
+          if (e.target?.closest?.('button, a, input, select, textarea')) return;
+          e.preventDefault();
+          Levels.confirmLevel3Card(ctx, sel);
+        }
       }
     });
   }
@@ -633,10 +789,14 @@
     }
     cacheDom();
     state.playerName = activePlayer.name;
+    const initialLevel = Storage.getRequestedLevel();
+    state.currentLevel = initialLevel;
+    state.maxLevelReached = initialLevel;
     bindGlobalControls();
     TracksGame.GameState = state;
+    updateHud();
     global.requestAnimationFrame(gameLoop);
-    startLevel(1);
+    showLevelBriefing(initialLevel);
   }
 
   document.addEventListener('DOMContentLoaded', initGame);

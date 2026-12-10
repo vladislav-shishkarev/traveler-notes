@@ -12,14 +12,14 @@
 
   /** Спавн карточек раунда в случайных непересекающихся координатах поляны */
   function spawnRoundCards(arenaEl, roundData, speed, onAttachCard) {
-    const arenaW = Math.max(arenaEl.clientWidth, 340);
-    const arenaH = Math.max(arenaEl.clientHeight, 360);
+    const arenaW = arenaEl.clientWidth > 0 ? arenaEl.clientWidth : 340;
+    const arenaH = arenaEl.clientHeight > 0 ? arenaEl.clientHeight : 360;
     const cardSize = getCardSizePx();
-    const padX = 16;
-    const padTop = 16;
-    const padBottom = 30;
-    const usableW = Math.max(20, arenaW - cardSize - padX * 2);
-    const usableH = Math.max(20, arenaH - cardSize - padTop - padBottom);
+    const padX = arenaW < cardSize + 32 ? Math.max(4, Math.floor((arenaW - cardSize) / 2)) : 16;
+    const padTop = arenaH < cardSize + 46 ? Math.max(4, Math.floor((arenaH - cardSize) / 2)) : 16;
+    const padBottom = arenaH < cardSize + 46 ? padTop : 30;
+    const usableW = Math.max(0, arenaW - cardSize - padX * 2);
+    const usableH = Math.max(0, arenaH - cardSize - padTop - padBottom);
 
     const placedCenters = [];
     const cards = [];
@@ -27,7 +27,11 @@
     for (const data of roundData.cards) {
       let posX = padX + Math.random() * usableW;
       let posY = padTop + Math.random() * usableH;
+      let bestX = posX;
+      let bestY = posY;
+      let bestMinDist = -1;
       let minDist = cardSize * 1.15;
+      let placed = false;
 
       for (let attempt = 0; attempt < 90; attempt++) {
         if (attempt === 60) minDist = cardSize * 0.95;
@@ -36,12 +40,27 @@
         const centerX = cx + cardSize / 2;
         const centerY = cy + cardSize / 2;
 
-        const overlaps = placedCenters.some((pt) => Math.hypot(centerX - pt.x, centerY - pt.y) < minDist);
-        if (!overlaps) {
+        let nearest = Infinity;
+        for (const pt of placedCenters) {
+          const d = Math.hypot(centerX - pt.x, centerY - pt.y);
+          if (d < nearest) nearest = d;
+        }
+        if (nearest > bestMinDist) {
+          bestMinDist = nearest;
+          bestX = cx;
+          bestY = cy;
+        }
+        if (nearest >= minDist) {
           posX = cx;
           posY = cy;
+          placed = true;
           break;
         }
+      }
+
+      if (!placed) {
+        posX = bestX;
+        posY = bestY;
       }
 
       placedCenters.push({ x: posX + cardSize / 2, y: posY + cardSize / 2 });

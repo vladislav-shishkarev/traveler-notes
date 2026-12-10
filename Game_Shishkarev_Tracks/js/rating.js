@@ -25,11 +25,20 @@
       heading.textContent = 'Хорошая попытка — поляна ждёт реванша!';
     }
 
+    const passedCount =
+      typeof lastResult.levelsPassed === 'number'
+        ? lastResult.levelsPassed
+        : lastResult.completedAll
+        ? 3
+        : null;
+
     document.getElementById('result-player-line').textContent =
       `Игрок: ${lastResult.playerName} • ${Storage.formatDate(lastResult.date)}`;
     document.getElementById('result-score').textContent = String(lastResult.score || 0);
     document.getElementById('result-penalties').textContent = `-${lastResult.penalties || 0}`;
     document.getElementById('result-level').textContent = `${lastResult.maxLevelReached || 1} / 3`;
+    document.getElementById('result-levels-passed').textContent =
+      passedCount !== null ? `${passedCount} / 3` : '—';
     document.getElementById('result-rounds').textContent = `${lastResult.roundsWon || 0} / ${lastResult.roundsTotal || 12}`;
     document.getElementById('result-time').textContent = Storage.formatDuration(lastResult.totalTimeSec || 0);
   }
@@ -56,10 +65,18 @@
     board.forEach((rec, i) => {
       const rankLabel = medals[i] || String(i + 1);
       const levelLabel = `Ур. ${rec.maxLevelReached || 1}/3${rec.completedAll ? ' ✓' : ''}`;
+      const passedCount =
+        typeof rec.levelsPassed === 'number'
+          ? rec.levelsPassed
+          : rec.completedAll
+          ? 3
+          : null;
+      const passedLabel = passedCount !== null ? `${passedCount}/3` : '—';
       const cells = [
         el('td', 'rank-medal', rankLabel),
         el('td', '', rec.playerName || '—'),
         el('td', '', levelLabel),
+        el('td', '', passedLabel),
         el('td', '', `${rec.roundsWon || 0}/${rec.roundsTotal || 12}`),
         el('td', '', String(rec.score || 0)),
         el('td', rec.penalties ? 'stat-penalty' : '', rec.penalties ? `-${rec.penalties}` : '0'),

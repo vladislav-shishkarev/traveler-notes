@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="3" y="3" width="58" height="58" rx="14" fill="#fffef7" stroke="#2e3d2d" stroke-width="5"/>
+  <g fill="#263238" transform="translate(0 2.5)">
+    <!-- 4 подушечки пальцев волчьей лапы -->
+    <ellipse cx="16" cy="29" rx="4.8" ry="7" transform="rotate(-18 16 29)"/>
+    <ellipse cx="26.5" cy="19.5" rx="5" ry="7.5" transform="rotate(-6 26.5 19.5)"/>
+    <ellipse cx="38.5" cy="19.5" rx="5" ry="7.5" transform="rotate(6 38.5 19.5)"/>
+    <ellipse cx="48.5" cy="29" rx="4.8" ry="7" transform="rotate(18 48.5 29)"/>
+    <!-- Когти -->
+    <polygon points="12.5,21 14.8,16.5 16.8,21.5"/>
+    <polygon points="24.2,11 26.2,6.5 28.3,11.5"/>
+    <polygon points="36.2,11.5 38.3,6.5 40.3,11"/>
+    <polygon points="47.7,21.5 49.7,16.5 52,21"/>
+    <!-- Центральная подушечка -->
+    <path d="M32 30.5c-7.5 0-14.5 6.4-14.5 12.8 0 4.6 3.5 7.7 8 7.7 2.7 0 4.4-1.3 6.5-1.3s3.8 1.3 6.5 1.3c4.5 0 8-3.1 8-7.7 0-6.4-7-12.8-14.5-12.8z"/>
+  </g>
+</svg>

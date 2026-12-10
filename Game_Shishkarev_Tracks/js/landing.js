@@ -40,8 +40,7 @@
 
     nameInput.addEventListener('input', clearValidation);
 
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
+    const launchGame = (startLevel = 1) => {
       const raw = nameInput.value.trim();
       if (raw.length < 2 || raw.length > 20) {
         nameError.textContent =
@@ -53,7 +52,18 @@
         return;
       }
       Storage.setActivePlayer(raw);
-      global.location.href = Storage.buildGameUrl(raw);
+      global.location.href = Storage.buildGameUrl(raw, startLevel);
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      launchGame(1);
+    });
+
+    document.querySelectorAll('[data-start-level]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        launchGame(Number(btn.dataset.startLevel) || 1);
+      });
     });
 
     // Анимированное превью эталонов 10×10

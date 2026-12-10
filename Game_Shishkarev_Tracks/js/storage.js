@@ -66,12 +66,20 @@
   }
 
   function normalizeRecord(data) {
+    const rawPassed = Number(data.levelsPassed);
+    const levelsPassed = Number.isFinite(rawPassed)
+      ? Math.min(3, Math.max(0, Math.round(rawPassed)))
+      : data.completedAll
+      ? 3
+      : null;
+
     return {
       id: data.id || String(Date.now()),
       playerName: String(data.playerName || 'Следопыт').trim().slice(0, 20),
       score: Math.max(0, Math.round(data.score || 0)),
       penalties: Math.max(0, Math.round(data.penalties || 0)),
       maxLevelReached: Math.min(3, Math.max(1, data.maxLevelReached || 1)),
+      levelsPassed,
       completedAll: Boolean(data.completedAll),
       roundsWon: Math.max(0, Math.round(data.roundsWon || 0)),
       roundsTotal: Math.max(1, Math.round(data.roundsTotal || 12)),
@@ -126,12 +134,37 @@
   }
 
   // Построение ссылок и синхронизация URL (в том числе для Firefox при запуске по file://)
+  function normalizeLevel(val) {
+    const n = Number(val);
+    return Number.isInteger(n) && n >= 1 && n <= 3 ? n : 1;
+  }
+
   const buildPageUrl = (page, playerName) => {
     const clean = String(playerName || '').trim().slice(0, 20);
     return clean ? `${page}?player=${encodeURIComponent(clean)}` : page;
   };
-  const buildGameUrl = (name) => buildPageUrl('game.html', name);
+
+  function buildGameUrl(name, level) {
+    const params = new URLSearchParams();
+    const clean = String(name || '').trim().slice(0, 20);
+    if (clean) params.set('player', clean);
+    const lvl = Number(level);
+    if (Number.isInteger(lvl) && lvl >= 1 && lvl <= 3) params.set('level', String(lvl));
+    const qs = params.toString();
+    return qs ? `game.html?${qs}` : 'game.html';
+  }
+
   const buildLandingUrl = (name) => buildPageUrl('index.html', name);
+
+  function getRequestedLevel() {
+    if (!global.location) return 1;
+    try {
+      const params = new URLSearchParams(global.location.search || '');
+      return normalizeLevel(params.get('level'));
+    } catch (_) {
+      return 1;
+    }
+  }
 
   function buildRatingUrl(record) {
     if (!record) return 'rating.html';
@@ -210,6 +243,7 @@
     buildGameUrl,
     buildRatingUrl,
     buildLandingUrl,
+    getRequestedLevel,
     hydrateFromUrl,
     exportLeaderboardJson,
     formatDuration,

@@ -117,15 +117,34 @@
   }
 
   function findHoveredDropSlot(dom, px, py, cx, cy) {
-    const pad = 8;
-    const inside = (rect, x, y) =>
+    const zones = Array.from(dom.targetSlots.querySelectorAll('.drop-zone')).map((zone) => ({
+      zone,
+      rect: zone.getBoundingClientRect()
+    }));
+    const inside = (rect, x, y, pad) =>
       x >= rect.left - pad && x <= rect.right + pad && y >= rect.top - pad && y <= rect.bottom + pad;
+    const pickClosest = (x, y, pad) => {
+      let best = null;
+      let bestDist = Infinity;
+      for (const item of zones) {
+        if (!inside(item.rect, x, y, pad)) continue;
+        const zx = item.rect.left + item.rect.width / 2;
+        const zy = item.rect.top + item.rect.height / 2;
+        const d = Math.hypot(x - zx, y - zy);
+        if (d < bestDist) {
+          bestDist = d;
+          best = item.zone;
+        }
+      }
+      return best;
+    };
 
-    for (const zone of dom.targetSlots.querySelectorAll('.drop-zone')) {
-      const rect = zone.getBoundingClientRect();
-      if (inside(rect, px, py) || inside(rect, cx, cy)) return zone;
-    }
-    return null;
+    return (
+      pickClosest(px, py, 0) ||
+      pickClosest(cx, cy, 0) ||
+      pickClosest(px, py, 8) ||
+      pickClosest(cx, cy, 8)
+    );
   }
 
   function cleanupDrag(ctx) {
@@ -376,12 +395,13 @@
         'wheel',
         (e) => {
           e.preventDefault();
-          if (state.paused || cardObj.resolved || Math.abs(e.deltaY) < 8) return;
+          const deltaPx = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 100 : e.deltaY;
+          if (state.paused || cardObj.resolved || Math.abs(deltaPx) < 8) return;
           const now = performance.now();
           if (now - state.lastWheelTime < WHEEL_COOLDOWN_MS) return;
           state.lastWheelTime = now;
           selectCard(ctx, cardObj.uid);
-          rotateCard(ctx, cardObj, e.deltaY > 0 ? 90 : -90);
+          rotateCard(ctx, cardObj, deltaPx > 0 ? 90 : -90);
         },
         { passive: false }
       );
