@@ -1,0 +1,297 @@
+/* =========================================================
+   Базовые переменные, общие компоненты и анимации
+   ========================================================= */
+
+:root {
+  --bg-page: #e9f2df;
+  --bg-page-top: #edf5e1;
+  --bg-page-bottom: #dcebc9;
+
+  --forest-dark: #2e3d2d;
+  --forest-border: #3b5239;
+  --hud-bg: #3b5239;
+  --hud-text: #f7fbe8;
+
+  --arena-bg: #dcebc9;
+  --arena-border: #8eb37b;
+  --arena-dot: #bfd6a7;
+
+  --panel-bg: #fffef7;
+  --card-bg: #ffffff;
+  --svg-pixel: #263238;
+  --svg-grid: #f1f5f9;
+
+  /* Палитра цветного шума (Уровни 2 и 3) */
+  --noise-terracotta: #e67e22;
+  --noise-grass: #27ae60;
+  --noise-berry: #8e44ad;
+  --noise-slate: #546e7a;
+
+  /* Акцентные цвета и кнопки */
+  --btn-primary: #689f38;
+  --btn-primary-hover: #558b2f;
+  --btn-primary-shadow: #33691e;
+
+  --btn-secondary: #f4f1de;
+  --btn-secondary-hover: #eae4c8;
+  --btn-secondary-shadow: #3b5239;
+
+  --score-bg: #ffd54f;
+  --score-text: #3e2723;
+
+  --timer-bg: #fff3cd;
+  --timer-text: #7c4d00;
+  --timer-urgent-bg: #ffcdd2;
+  --timer-urgent-text: #b71c1c;
+
+  --danger-bg: #ef5350;
+  --danger-hover: #e53935;
+  --danger-soft: #ffebee;
+  --danger-border: #c62828;
+
+  --success-bg: #dcedc8;
+  --success-border: #558b2f;
+  --success-text: #1b5e20;
+
+  --loupe-bg: #29b6f6;
+  --loupe-hover: #039be5;
+  --loupe-shadow: #01579b;
+
+  --font-main: 'Nunito', 'Trebuchet MS', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --card-size: 98px;
+  --hud-item-h: 36px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg-page);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  font-family: var(--font-main);
+  color: var(--forest-dark);
+  background-color: var(--bg-page);
+  background-image:
+    url("../img/bg-pattern.svg"),
+    linear-gradient(160deg, var(--bg-page-top) 0%, var(--bg-page-bottom) 100%);
+  background-size: 460px 460px, cover;
+  background-repeat: repeat, no-repeat;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+code {
+  font-family: ui-monospace, 'Cascadia Mono', 'Consolas', monospace;
+  background: rgba(59, 82, 57, 0.1);
+  border: 1px solid rgba(59, 82, 57, 0.2);
+  border-radius: 6px;
+  padding: 1px 5px;
+  font-size: 0.9em;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.page-shell {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 20px 36px;
+}
+
+.panel-card {
+  background: var(--panel-bg);
+  border: 2.5px solid var(--forest-border);
+  border-radius: 20px;
+  box-shadow: 0 4px 0 var(--forest-border);
+}
+
+.eyebrow-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #e6f2d4;
+  color: var(--forest-border);
+  border: 2px solid var(--forest-border);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-weight: 800;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+}
+
+/* Универсальная система мультяшных кнопок через CSS-переменные */
+.btn {
+  --b-bg: var(--btn-secondary);
+  --b-hover: var(--btn-secondary-hover);
+  --b-fg: var(--forest-dark);
+  --b-shadow: var(--forest-border);
+  --b-depth: 4px;
+  --b-press: 2px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-family: var(--font-main);
+  font-weight: 800;
+  font-size: 0.98rem;
+  line-height: 1.1;
+  padding: 11px 18px;
+  border-radius: 14px;
+  background: var(--b-bg);
+  color: var(--b-fg);
+  border: 2.5px solid var(--b-shadow);
+  box-shadow: 0 var(--b-depth) 0 var(--b-shadow);
+  cursor: pointer;
+  text-decoration: none;
+  user-select: none;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--b-hover);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 var(--b-press) 0 var(--b-shadow);
+}
+
+.btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.btn-sm { font-size: 0.86rem; padding: 8px 13px; border-radius: 12px; }
+.btn-lg { font-size: 1.05rem; padding: 13px 22px; }
+
+.btn-primary {
+  --b-bg: var(--btn-primary);
+  --b-hover: var(--btn-primary-hover);
+  --b-fg: #ffffff;
+  --b-shadow: var(--btn-primary-shadow);
+}
+
+.btn-secondary {
+  --b-bg: var(--btn-secondary);
+  --b-hover: var(--btn-secondary-hover);
+  --b-fg: var(--forest-dark);
+  --b-shadow: var(--forest-border);
+}
+
+.btn-danger {
+  --b-bg: var(--danger-bg);
+  --b-hover: var(--danger-hover);
+  --b-fg: #ffffff;
+  --b-shadow: var(--danger-border);
+}
+
+.btn-danger-outline {
+  --b-bg: var(--danger-soft);
+  --b-hover: #ffcdd2;
+  --b-fg: var(--danger-border);
+  --b-shadow: var(--danger-border);
+  --b-depth: 3px;
+  --b-press: 1px;
+}
+
+.btn-loupe {
+  --b-bg: var(--loupe-bg);
+  --b-hover: var(--loupe-hover);
+  --b-fg: #ffffff;
+  --b-shadow: var(--loupe-shadow);
+  --b-depth: 3px;
+  --b-press: 1px;
+}
+
+.btn-loupe.is-active {
+  background: #ffd54f;
+  color: #3e2723;
+  border-color: #f57f17;
+  box-shadow: 0 0 0 3px rgba(255, 213, 79, 0.55), 0 3px 0 #e65100;
+}
+
+/* Общие SVG-стили следов 10×10 */
+.trace-rotator {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center center;
+}
+
+.track-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 8px;
+  shape-rendering: crispEdges;
+}
+
+/* Ключевые кадры анимаций */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+@keyframes shakeFade {
+  0% { transform: translateX(0) scale(1); opacity: 1; }
+  20% { transform: translateX(-7px); opacity: 1; }
+  40% { transform: translateX(7px); opacity: 0.95; }
+  65% { transform: translateX(-4px) scale(0.92); opacity: 0.7; }
+  100% { transform: scale(0.45); opacity: 0; }
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.92); opacity: 0.4; }
+  70% { transform: scale(1.02); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes popOut {
+  0% { transform: scale(1); opacity: 1; }
+  35% { transform: scale(1.14); opacity: 1; }
+  100% { transform: scale(0.35); opacity: 0; }
+}
+
+@keyframes slotPop {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.05); }
+}
+
+@keyframes pulseUrgent {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(198, 40, 40, 0.45); }
+  50% { transform: scale(1.05); box-shadow: 0 0 0 6px rgba(198, 40, 40, 0); }
+}
+
+@keyframes floatUp {
+  0% { transform: translate(-50%, -30%) scale(0.85); opacity: 0; }
+  18% { transform: translate(-50%, -65%) scale(1.06); opacity: 1; }
+  100% { transform: translate(-50%, -175%) scale(0.96); opacity: 0; }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --card-size: 76px;
+    --hud-item-h: 32px;
+  }
+  .page-shell {
+    padding: 14px 12px 24px;
+  }
+}

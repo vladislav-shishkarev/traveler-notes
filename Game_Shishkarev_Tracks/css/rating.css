@@ -1,0 +1,181 @@
+/* =========================================================
+   Страница 3: Финал и таблица рекордов (rating.html)
+   ========================================================= */
+
+.rating-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.rating-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.rating-title-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.rating-title {
+  margin: 0;
+  padding: 10px 20px;
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  line-height: 1.15;
+  color: var(--forest-dark);
+  background: var(--panel-bg);
+  border: 2.5px solid var(--forest-border);
+  border-radius: 16px;
+  box-shadow: 0 4px 0 var(--forest-border);
+}
+
+.rating-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.last-result-card {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.result-headline-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.result-status-pill {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.82rem;
+  border: 2px solid var(--forest-border);
+  background: #dcedc8;
+  color: #1b5e20;
+}
+
+.result-status-pill.is-partial {
+  background: #fff3cd;
+  border-color: #c88a00;
+  color: #7c4d00;
+}
+
+.result-heading { margin: 8px 0 4px; font-size: 1.55rem; }
+.result-player-line { margin: 0; color: #4f644c; font-weight: 700; }
+
+.result-big-score {
+  background: var(--score-bg);
+  color: var(--score-text);
+  border: 2.5px solid #c79100;
+  border-radius: 16px;
+  box-shadow: 0 4px 0 #c79100;
+  padding: 12px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 150px;
+}
+
+.big-score-label { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; }
+.big-score-value { font-size: 2rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+.result-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stat-box {
+  background: #f5f9ec;
+  border: 2px solid #b8cea4;
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-label { font-size: 0.82rem; font-weight: 700; color: #556b52; }
+.stat-value { font-size: 1.25rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--forest-dark); }
+.stat-penalty { color: var(--danger-border); }
+
+.leaderboard-section {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.leaderboard-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.section-heading-inline { margin: 0; font-size: 1.3rem; }
+.toolbar-subtext { margin: 3px 0 0; font-size: 0.86rem; font-weight: 700; color: #5c7159; }
+.toolbar-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.table-scroll { overflow-x: auto; }
+
+.leaderboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+}
+
+.leaderboard-table th,
+.leaderboard-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1.5px solid #e1ecd4;
+  font-variant-numeric: tabular-nums;
+}
+
+.leaderboard-table th {
+  background: #eef5e3;
+  color: var(--forest-border);
+  font-weight: 900;
+  font-size: 0.84rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.leaderboard-table tbody tr:hover { background: #f6faef; }
+.leaderboard-table tbody tr.is-current-record { background: #fff8d6; font-weight: 800; }
+.leaderboard-table tbody tr.is-current-record td:first-child { border-left: 4px solid #f57f17; }
+.rank-medal { font-weight: 900; }
+
+.empty-leaderboard {
+  text-align: center;
+  padding: 28px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: #546951;
+  font-weight: 700;
+}
+
+@media (max-width: 960px) {
+  .result-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .rating-header-actions,
+  .rating-header-actions .btn { width: 100%; }
+}

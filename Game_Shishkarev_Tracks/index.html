@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Следы — Дневник следопыта</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/landing.css">
+</head>
+<body class="page-landing">
+  <div class="page-shell landing-shell">
+    <header class="landing-hero panel-card">
+      <div class="hero-brand">
+        <div class="hero-preview-wrap" aria-label="Пример следа 10 на 10">
+          <div class="preview-card-frame" id="landing-preview-card">
+            <div class="trace-rotator" id="landing-preview-svg"></div>
+          </div>
+          <div class="preview-caption" id="landing-preview-name">Волчья лапа</div>
+        </div>
+        <div class="hero-copy">
+          <span class="eyebrow-badge">🧭 Дневник следопыта</span>
+          <h1 class="game-title">СЛЕДЫ</h1>
+          <p class="hero-subtitle">
+            Определяй следы лесных зверей, роботов и загадочных гостей поляны среди помех, поворотов и хитрых подделок!
+          </p>
+        </div>
+      </div>
+
+      <form class="auth-box" id="player-form" novalidate>
+        <div class="auth-input-group">
+          <label for="player-name-input" class="field-label">Имя следопыта</label>
+          <div class="auth-row">
+            <input
+              type="text"
+              id="player-name-input"
+              class="text-input"
+              placeholder="Введите имя (2–20 символов)"
+              maxlength="20"
+              autocomplete="off"
+              required
+            >
+            <button type="submit" class="btn btn-primary btn-lg" id="start-game-btn">
+              Начать охоту за следами!
+            </button>
+          </div>
+          <p class="input-error" id="name-error" role="alert" aria-live="polite"></p>
+        </div>
+
+        <div class="recent-players-wrap hidden" id="recent-players-wrap">
+          <span class="recent-label">Недавние следопыты:</span>
+          <div class="recent-chips" id="recent-players-list"></div>
+        </div>
+
+        <div class="landing-secondary-actions">
+          <a href="rating.html" class="btn btn-secondary" id="open-rating-btn">
+            🏆 Таблица рекордов
+          </a>
+          <a href="../index.html" class="btn btn-secondary landing-back-link">← На сайт</a>
+          <span class="offline-pill">🐾 12 уникальных следов • 3 уровня • 12 раундов</span>
+        </div>
+      </form>
+    </header>
+
+    <section class="rules-section" aria-label="Правила трёх уровней">
+      <h2 class="section-heading">Три испытания следопыта</h2>
+      <div class="rules-grid">
+        <article class="rule-card panel-card">
+          <div class="rule-badge level-1-badge">Уровень 1 • Клик</div>
+          <h3>🔍 Поиск следов</h3>
+          <p>
+            На поляне плывут 7 следов. Найди и кликни все <strong>3 следа</strong>, совпадающие с эталоном, игнорируя грязь и подделки.
+          </p>
+          <ul class="rule-meta">
+            <li>4 раунда по 25 сек</li>
+            <li>+100 очков / -50 штраф</li>
+          </ul>
+        </article>
+
+        <article class="rule-card panel-card">
+          <div class="rule-badge level-2-badge">Уровень 2 • Drag &amp; Drop</div>
+          <h3>🧺 Сортировка и отбраковка</h3>
+          <p>
+            Появляются цветные помехи и повороты! Перетащи каждый след на нужный эталон, а фальшивки — в корзину <strong>«Ложный след»</strong> (или правым кликом).
+          </p>
+          <ul class="rule-meta">
+            <li>4 раунда по 24 сек</li>
+            <li>+200 очков / -100 штраф</li>
+          </ul>
+        </article>
+
+        <article class="rule-card panel-card">
+          <div class="rule-badge level-3-badge">Уровень 3 • Вращение 90°</div>
+          <h3>🧭 Ориентация</h3>
+          <p>
+            Верные следы повёрнуты! Наведи курсор на нужный квадрат, поверни на <strong>90°</strong> стрелками <code>←/→</code>, <code>A/D</code> или колесом мыши и подтверди клавишей <code>Пробел</code> (или двойным кликом).
+          </p>
+          <ul class="rule-meta">
+            <li>4 раунда по 18 сек</li>
+            <li>+300 очков / -75 угол / -150 фальшивка</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <footer class="landing-footer">
+      <span>Подсказка: в игре доступна <strong>«🔍 Лупа следопыта»</strong> (клавиша <code>H</code>) — 1 заряд на уровень, чтобы приглушить цветные помехи и замедлить следы.</span>
+    </footer>
+  </div>
+
+  <script src="js/dom.js"></script>
+  <script src="js/templates.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/landing.js"></script>
+</body>
+</html>
