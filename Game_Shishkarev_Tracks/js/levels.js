@@ -4,8 +4,10 @@
   const TracksGame = (global.TracksGame = global.TracksGame || {});
   const { el, flashClass, spawnFloatText } = TracksGame.Dom;
   const Physics = TracksGame.Physics;
+  const Sound = TracksGame.Sound;
 
   const WHEEL_COOLDOWN_MS = 140;
+  const WRONG_ANGLE_COOLDOWN_MS = 500;
 
   const LEVEL_CONFIGS = {
     1: {
@@ -81,6 +83,7 @@
 
   function markCardWrongAndRemove(ctx, cardObj, penalty) {
     const { fx, fy } = cardCenter(cardObj);
+    Sound?.playWrong();
     cardObj.cardEl.appendChild(el('div', 'track-wrong-cross', '✕'));
     removeCardAnimated(cardObj, 'is-wrong-fade', 480);
     ctx.applyScore(-penalty);
@@ -104,7 +107,11 @@
       spawnFloatText(dom.arena, fx, fy, `+${cfg.pointsCorrect}`, 'positive');
       state.foundCount += 1;
       ctx.updateHud();
-      if (state.foundCount >= state.targetTotalInRound) ctx.completeRoundWin();
+      if (state.foundCount >= state.targetTotalInRound) {
+        ctx.completeRoundWin();
+      } else {
+        Sound?.playCorrect();
+      }
     } else {
       markCardWrongAndRemove(ctx, cardObj, cfg.penaltyWrong);
     }
@@ -185,8 +192,13 @@
         spawnFloatText(dom.arena, fx, fy, `+${cfg.pointsCorrect}`, 'positive');
         state.remainingToSort -= 1;
         ctx.updateHud();
-        if (state.remainingToSort <= 0) ctx.completeRoundWin();
+        if (state.remainingToSort <= 0) {
+          ctx.completeRoundWin();
+        } else {
+          Sound?.playCorrect();
+        }
       } else {
+        Sound?.playWrong();
         flashClass(trashSlot, 'slot-error', 440, ['slot-success']);
         flashClass(cardObj.entityEl, 'is-wrong', 420);
         ctx.applyScore(-cfg.penaltyWrong);
@@ -268,8 +280,13 @@
           spawnFloatText(null, floatX, floatY, `+${cfg.pointsCorrect}`, 'positive', true);
           state.remainingToSort -= 1;
           ctx.updateHud();
-          if (state.remainingToSort <= 0) ctx.completeRoundWin();
+          if (state.remainingToSort <= 0) {
+            ctx.completeRoundWin();
+          } else {
+            Sound?.playCorrect();
+          }
         } else {
+          Sound?.playWrong();
           flashClass(dropSlot, 'slot-error', 440, ['slot-success']);
           ctx.applyScore(-cfg.penaltyWrong);
           spawnFloatText(null, floatX, floatY, `-${cfg.penaltyWrong}`, 'negative', true);
@@ -313,6 +330,7 @@
     cardObj.logicalDeg = ((cardObj.visualDeg % 360) + 360) % 360;
     cardObj.rotatorEl.style.transform = `rotate(${cardObj.visualDeg}deg)`;
     if (cardObj.angleChipEl) cardObj.angleChipEl.textContent = `${cardObj.logicalDeg}°`;
+    Sound?.playRotate();
     ctx.updateRotationUI();
   }
 
@@ -335,11 +353,23 @@
         state.foundCount += 1;
         ctx.updateHud();
         ctx.updateRotationUI();
-        if (state.foundCount >= state.targetTotalInRound) ctx.completeRoundWin();
+        if (state.foundCount >= state.targetTotalInRound) {
+          ctx.completeRoundWin();
+        } else {
+          Sound?.playCorrect();
+        }
       } else {
+        const now = performance.now();
+        if (cardObj.lastWrongCheckAt && now - cardObj.lastWrongCheckAt < WRONG_ANGLE_COOLDOWN_MS) return;
+        cardObj.lastWrongCheckAt = now;
+
+        Sound?.playWarning();
         flashClass(cardObj.entityEl, 'is-wrong', 400);
-        ctx.applyScore(-cfg.penaltyWrongAngle);
-        spawnFloatText(dom.arena, fx, fy, `-${cfg.penaltyWrongAngle}`, 'warning');
+        if (cardObj.penalizedAngle !== cardObj.logicalDeg) {
+          cardObj.penalizedAngle = cardObj.logicalDeg;
+          ctx.applyScore(-cfg.penaltyWrongAngle);
+          spawnFloatText(dom.arena, fx, fy, `-${cfg.penaltyWrongAngle}`, 'warning');
+        }
         ctx.showBanner('След верный, доверни ориентацию!', 'banner-info', 1600);
       }
     } else {

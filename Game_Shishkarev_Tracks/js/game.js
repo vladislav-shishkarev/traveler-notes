@@ -289,6 +289,7 @@
     state.loupeCharges -= 1;
     state.loupeRemaining = LOUPE_DURATION_SEC;
     dom.arena.classList.add('loupe-active');
+    TracksGame.Sound?.playLoupe();
     showBanner('🔍 Лупа следопыта активна! Помехи приглушены, скорость снижена.', 'banner-info', 2300);
     updateHud();
   }
@@ -480,6 +481,7 @@
     if (timeBonus > 0) applyScore(timeBonus);
     else updateHud();
 
+    TracksGame.Sound?.playRoundWin();
     showBanner(
       `🎉 Раунд ${state.currentRound} пройден!${timeBonus > 0 ? ` Бонус за время: +${timeBonus}` : ''}`,
       'banner-success'
@@ -493,6 +495,7 @@
     const cfg = LEVEL_CONFIGS[state.currentLevel];
     state.roundStatuses[state.currentRound - 1] = 'lost';
     applyScore(-cfg.timeoutPenalty);
+    TracksGame.Sound?.playWrong();
 
     showBanner(`⏰ Время раунда вышло! Штраф -${cfg.timeoutPenalty} очков.`, 'banner-error');
 
@@ -756,12 +759,13 @@
     dom.btnConfirmTrack.addEventListener('click', () => Levels.confirmLevel3Card(ctx, Levels.getSelectedCard(state)));
 
     global.addEventListener('keydown', (e) => {
+      if (state.paused) return;
+
       if (e.code === 'F2') {
         e.preventDefault();
         toggleInspector();
         return;
       }
-      if (state.paused) return;
 
       if (e.code === 'KeyH') {
         e.preventDefault();
@@ -793,6 +797,7 @@
     state.currentLevel = initialLevel;
     state.maxLevelReached = initialLevel;
     bindGlobalControls();
+    toggleInspector(false);
     TracksGame.GameState = state;
     updateHud();
     global.requestAnimationFrame(gameLoop);
